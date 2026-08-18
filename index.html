@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>海外代購選購單</title>
+  <style>
+    :root {
+      --primary-color: #4f46e5;
+      --primary-hover: #4338ca;
+      --bg-color: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --accent-color: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      padding-bottom: 100px;
+    }
+
+    /* Header & Filter Bar */
+    header {
+      background-color: var(--card-bg);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .header-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .header-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary-color);
+    }
+
+    .controls-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 200px;
+      padding: 0.6rem 1rem;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary-color);
+    }
+
+    .category-buttons {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding-bottom: 0.25rem;
+    }
+
+    .cat-btn {
+      padding: 0.5rem 1rem;
+      border: 1px solid var(--border-color);
+      background: var(--card-bg);
+      border-radius: 20px;
+      font-size: 0.875rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .cat-btn.active, .cat-btn:hover {
+      background: var(--primary-color);
+      color: white;
+      border-color: var(--primary-color);
+    }
+
+    /* Main Product Layout */
+    main {
+      max-width: 1200px;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .product-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .product-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    .img-container {
+      width: 100%;
+      height: 200px;
+      background-color: #f1f5f9;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .product-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .product-info {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .product-category {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .product-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      line-height: 1.4;
+      flex: 1;
+    }
+
+    .product-price {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--primary-color);
+      margin-bottom: 1rem;
+    }
+
+    .quantity-control {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.25rem;
+    }
+
+    .qty-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: #f1f5f9;
+      border-radius: 6px;
+      font-size: 1.125rem;
+      font-weight: bold;
+      cursor: pointer;
+      color: var(--text-main);
+      transition: background 0.2s;
+    }
+
+    .qty-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .qty-val {
+      font-weight: 600;
+      font-size: 0.95rem;
+      min-width: 30px;
+      text-align: center;
+    }
+
+    /* Bottom Cart Bar */
+    .cart-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card-bg);
+      border-top: 1px solid var(--border-color);
+      box-shadow: 0 -4px 12px rgba(0,0,0,0.1);
+      padding: 1rem;
+      z-index: 100;
+    }
+
+    .cart-bar-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cart-summary {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cart-items-count {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .cart-total-price {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent-color);
+    }
+
+    .btn-checkout {
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-checkout:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Modal / Receipt Box */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .receipt-card {
+      background: white;
+      width: 100%;
+      max-width: 480px;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .receipt-header {
+      text-align: center;
+      border-bottom: 2px dashed var(--border-color);
+      padding-bottom: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .receipt-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .receipt-subtitle {
+      font-size: 0.875rem;
+      color: var(--accent-color);
+      margin-top: 0.25rem;
+      font-weight: 600;
+    }
+
+    .receipt-body {
+      overflow-y: auto;
+      flex: 1;
+      margin-bottom: 1rem;
+    }
+
+    .receipt-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+      font-size: 0.95rem;
+    }
+
+    .receipt-item-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .receipt-item-name {
+      font-weight: 600;
+    }
+
+    .receipt-item-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .receipt-item-subtotal {
+      font-weight: 600;
+    }
+
+    .receipt-footer {
+      border-top: 2px dashed var(--border-color);
+      padding-top: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .receipt-total-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      background: #f1f5f9;
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 0.6rem;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 0.6rem;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="header-container">
+      <div class="header-title">🛍️ 日本/韓國連線線上代購選購單</div>
+      <div class="controls-container">
+        <input type="text" id="searchInput" class="search-input" placeholder="搜尋商品名稱...">
+        <div class="category-buttons" id="categoryContainer">
+          <button class="cat-btn active" data-cat="all">全部商品</button>
+          <button class="cat-btn" data-cat="美妝保養">美妝保養</button>
+          <button class="cat-btn" data-cat="零食小吃">零食小吃</button>
+          <button class="cat-btn" data-cat="生活雜貨">生活雜貨</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Product List -->
+  <main>
+    <div class="product-grid" id="productGrid"></div>
+    <div class="empty-state" id="emptyState" style="display: none;">沒有找到相關商品</div>
+  </main>
+
+  <!-- Bottom Cart Bar -->
+  <div class="cart-bar">
+    <div class="cart-bar-container">
+      <div class="cart-summary">
+        <span class="cart-items-count" id="cartCount">已選擇 0 件商品</span>
+        <span class="cart-total-price" id="cartTotal">NT$ 0</span>
+      </div>
+      <button class="btn-checkout" id="checkoutBtn">產生訂單明細</button>
+    </div>
+  </div>
+
+  <!-- Modal / Order Receipt -->
+  <div class="modal-overlay" id="receiptModal">
+    <div class="receipt-card">
+      <div class="receipt-header">
+        <div class="receipt-title">🛒 您的代購訂單明細</div>
+        <div class="receipt-subtitle">📸 請將此畫面截圖傳給賣家下單</div>
+      </div>
+      <div class="receipt-body" id="receiptItems"></div>
+      <div class="receipt-footer">
+        <div class="receipt-total-row">
+          <span>總計金額</span>
+          <span id="modalTotal" style="color: var(--accent-color);">NT$ 0</span>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-secondary" id="copyBtn">📋 複製文字明細</button>
+          <button class="btn-primary" id="closeBtn">返回修改</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 💡 1. 輔助函式：自動將 Google Drive 分享連結轉換為網頁圖片直連
+    function formatDriveImageUrl(url) {
+      if (!url) return 'https://via.placeholder.com/300?text=No+Image';
+      if (url.includes('lh3.googleusercontent.com')) return url;
+
+      const regExp = /\/d\/([^\/]+)|id=([^&]+)/;
+      const match = url.match(regExp);
+      const fileId = match ? (match[1] || match[2]) : null;
+
+      if (fileId) {
+        return `https://lh3.googleusercontent.com/d/${fileId}`;
+      }
+      return url;
+    }
+
+    // 💡 2. 商品資料庫 (已先替換為穩定公開圖片，未來可替換為你的 Google Drive 連結)
+    const rawProducts = [
+      {
+        id: 1,
+        name: "日本人氣膠原蛋白粉 (28日份)",
+        category: "美妝保養",
+        price: 850,
+        image: "https://images.unsplash.com/photo-1556228720-195a672e8a03?w=500&auto=format&fit=crop"
+      },
+      {
+        id: 2,
+        name: "韓國濃郁奶油濃湯餅乾 (12包/盒)",
+        category: "零食小吃",
+        price: 280,
+        image: "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=500&auto=format&fit=crop"
+      },
+      {
+        id: 3,
+        name: "便攜式極輕量保溫瓶 500ml",
+        category: "生活雜貨",
+        price: 690,
+        image: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=500&auto=format&fit=crop"
+      },
+      {
+        id: 4,
+        name: "京都宇治抹茶拿鐵粉 200g",
+        category: "零食小吃",
+        price: 360,
+        image: "https://images.unsplash.com/photo-1536256263959-770b48d82b0a?w=500&auto=format&fit=crop"
+      },
+      {
+        id: 5,
+        name: "溫和保濕舒緩卸妝水 500ml",
+        category: "美妝保養",
+        price: 520,
+        image: "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?w=500&auto=format&fit=crop"
+      },
+      {
+        id: 6,
+        name: "日系簡約棉麻收納籃",
+        category: "生活雜貨",
+        price: 450,
+        image: "https://images.unsplash.com/photo-1591088398332-8a7791972843?w=500&auto=format&fit=crop"
+      }
+    ];
+
+    // 格式化商品陣列（自動轉化圖片連結）
+    const products = rawProducts.map(item => ({
+      ...item,
+      image: formatDriveImageUrl(item.image)
+    }));
+
+    // 狀態變數
+    let cart = {}; 
+    let currentCategory = 'all';
+    let searchQuery = '';
+
+    // DOM 元素
+    const productGrid = document.getElementById('productGrid');
+    const emptyState = document.getElementById('emptyState');
+    const searchInput = document.getElementById('searchInput');
+    const categoryContainer = document.getElementById('categoryContainer');
+    const cartCount = document.getElementById('cartCount');
+    const cartTotal = document.getElementById('cartTotal');
+    const checkoutBtn = document.getElementById('checkoutBtn');
+    const receiptModal = document.getElementById('receiptModal');
+    const receiptItems = document.getElementById('receiptItems');
+    const modalTotal = document.getElementById('modalTotal');
+    const closeBtn = document.getElementById('closeBtn');
+    const copyBtn = document.getElementById('copyBtn');
+
+    // 💡 3. 渲染商品列表
+    function renderProducts() {
+      const filtered = products.filter(p => {
+        const matchCategory = currentCategory === 'all' || p.category === currentCategory;
+        const matchSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchCategory && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        productGrid.style.display = 'none';
+        emptyState.style.display = 'block';
+        return;
+      }
+
+      productGrid.style.display = 'grid';
+      emptyState.style.display = 'none';
+
+      productGrid.innerHTML = filtered.map(p => {
+        const qty = cart[p.id] || 0;
+        return `
+          <div class="product-card">
+            <div class="img-container">
+              <img class="product-img" src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.src='https://via.placeholder.com/300?text=圖片載入失敗'">
+            </div>
+            <div class="product-info">
+              <span class="product-category">${p.category}</span>
+              <h3 class="product-title">${p.name}</h3>
+              <div class="product-price">NT$ ${p.price}</div>
+              <div class="quantity-control">
+                <button class="qty-btn" onclick="updateQty(${p.id}, -1)">-</button>
+                <span class="qty-val">${qty}</span>
+                <button class="qty-btn" onclick="updateQty(${p.id}, 1)">+</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 💡 4. 更新購物車數量
+    window.updateQty = function(id, change) {
+      const currentQty = cart[id] || 0;
+      const newQty = Math.max(0, currentQty + change);
+      
+      if (newQty === 0) {
+        delete cart[id];
+      } else {
+        cart[id] = newQty;
+      }
+
+      renderProducts();
+      updateCartBar();
+    };
+
+    // 💡 5. 更新底部金額與總數
+    function updateCartBar() {
+      let totalCount = 0;
+      let totalPrice = 0;
+
+      Object.keys(cart).forEach(id => {
+        const p = products.find(prod => prod.id == id);
+        if (p) {
+          const qty = cart[id];
+          totalCount += qty;
+          totalPrice += p.price * qty;
+        }
+      });
+
+      cartCount.textContent = `已選擇 ${totalCount} 件商品`;
+      cartTotal.textContent = `NT$ ${totalPrice.toLocaleString()}`;
+    }
+
+    // 💡 6. 產生收據彈窗 (截圖/複製用)
+    checkoutBtn.addEventListener('click', () => {
+      const selectedIds = Object.keys(cart);
+      if (selectedIds.length === 0) {
+        alert('請先選擇至少一項商品！');
+        return;
+      }
+
+      let grandTotal = 0;
+      receiptItems.innerHTML = selectedIds.map(id => {
+        const p = products.find(prod => prod.id == id);
+        const qty = cart[id];
+        const subtotal = p.price * qty;
+        grandTotal += subtotal;
+
+        return `
+          <div class="receipt-item">
+            <div class="receipt-item-info">
+              <span class="receipt-item-name">${p.name}</span>
+              <span class="receipt-item-meta">NT$ ${p.price} × ${qty}</span>
+            </div>
+            <span class="receipt-item-subtotal">NT$ ${subtotal}</span>
+          </div>
+        `;
+      }).join('');
+
+      modalTotal.textContent = `NT$ ${grandTotal.toLocaleString()}`;
+      receiptModal.classList.add('active');
+    });
+
+    closeBtn.addEventListener('click', () => {
+      receiptModal.classList.remove('active');
+    });
+
+    // 💡 7. 複製文字明細
+    copyBtn.addEventListener('click', () => {
+      const selectedIds = Object.keys(cart);
+      let text = "🛒【代購訂單明細】\n------------------\n";
+      let grandTotal = 0;
+
+      selectedIds.forEach(id => {
+        const p = products.find(prod => prod.id == id);
+        const qty = cart[id];
+        const subtotal = p.price * qty;
+        grandTotal += subtotal;
+        text += `• ${p.name}\n  數量：${qty} | 小計：NT$ ${subtotal}\n`;
+      });
+
+      text += `------------------\n💰 總計金額：NT$ ${grandTotal.toLocaleString()}`;
+
+      navigator.clipboard.writeText(text).then(() => {
+        alert('已成功複製訂單明細！可以直接貼給賣家。');
+      }).catch(err => {
+        alert('複製失敗，請手動截圖畫面。');
+      });
+    });
+
+    // 💡 8. 搜尋與分類事件監聽
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderProducts();
+    });
+
+    categoryContainer.addEventListener('click', (e) => {
+      if (e.target.classList.contains('cat-btn')) {
+        document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
+        e.target.classList.add('active');
+        currentCategory = e.target.dataset.cat;
+        renderProducts();
+      }
+    });
+
+    // 初次初始化
+    renderProducts();
+  </script>
+</body>
+</html>
